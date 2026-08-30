@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TurnFit">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a3d3f">
+<meta name="description" content="Allenamento adattivo per chi lavora su turni e gioca a calcio">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icon-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>TurnFit</title>
+<style>
+:root {
+  --bg: #f0f4f4;
+  --card: #ffffff;
+  --text: #0a1f20;
+  --muted: #5a7072;
+  --primary: #0a3d3f;
+  --accent: #0d7377;
+  --accent-soft: #d4efef;
+  --bordeaux: #8b1e3d;
+  --bordeaux-soft: #fce8ee;
+  --border: #d5e0e0;
+  --shadow: 0 4px 24px rgba(10,61,63,.07);
+  --radius: 20px;
+  --radius-sm: 14px;
+  --safe-top: env(safe-area-inset-top);
+  --safe-bot: env(safe-area-inset-bottom);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #071616;
+    --card: #0f2426;
+    --text: #e8f2f2;
+    --muted: #8aa3a5;
+    --primary: #1a6a6e;
+    --accent: #2dd4bf;
+    --accent-soft: #0d3d40;
+    --bordeaux: #e85a7a;
+    --bordeaux-soft: #3d1522;
+    --border: #1a3335;
+    --shadow: 0 4px 24px rgba(0,0,0,.4);
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bot);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 440px; margin: 0 auto; padding: 16px 16px 32px; }
+header {
+  background: linear-gradient(145deg, #0a3d3f 0%, #0d5558 55%, #6b1a32 140%);
+  color: #f0fafa;
+  border-radius: var(--radius);
+  padding: 22px 20px 20px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+header::after {
+  content: "";
+  position: absolute;
+  top: -25%; right: -10%;
+  width: 130px; height: 130px;
+  background: radial-gradient(circle, rgba(139,30,61,.35), transparent 70%);
+  pointer-events: none;
+}
+header h1 { margin: 0 0 4px; font-size: 26px; font-weight: 800; letter-spacing: -0.3px; }
+header .sub { opacity: .8; font-size: 14px; }
+nav {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: 16px;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+nav::-webkit-scrollbar { display: none; }
+nav button {
+  flex-shrink: 0;
+  padding: 10px 13px;
+  margin: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  transition: all .2s ease;
+}
+nav button.active {
+  background: var(--primary);
+  color: #e8f6f6;
+}
+@media (prefers-color-scheme: dark) {
+  nav button.active { background: var(--accent); color: #071616; }
+}
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+}
+.card h2 { margin: 0 0 12px; font-size: 17px; font-weight: 700; }
+.card h3 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.stat {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  text-align: center;
+}
+.stat .label { font-size: 11px; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; letter-spacing: .3px; }
+.stat .value { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
+label { display: block; font-weight: 600; font-size: 12.5px; margin: 12px 0 5px; color: var(--muted); }
+input, select, textarea {
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 16px;
+  background: var(--bg);
+  color: var(--text);
+  transition: border-color .15s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(13,115,119,.18);
+}
+textarea { resize: vertical; min-height: 72px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+button {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 10px;
+  background: var(--primary);
+  color: #e8f6f6;
+  transition: transform .12s, opacity .12s;
+  -webkit-appearance: none;
+}
+button:active { transform: scale(0.98); opacity: .9; }
+button.secondary {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+button.accent { background: var(--accent); color: #fff; }
+button.bordeaux { background: var(--bordeaux); color: #fff; }
+button.small {
+  width: auto;
+  margin: 0;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill {
+  display: inline-flex;
+  background: var(--bg);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.workout-title {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  margin: 4px 0 6px;
+}
+.reason { color: var(--muted); font-size: 13.5px; margin: 0 0 12px; }
+.exercise {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14.5px;
+}
+.exercise:last-child { border: 0; }
+.exercise .num {
+  flex-shrink: 0;
+  width: 24px; height: 24px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ok {
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+.install-banner {
+  display: none;
+  background: linear-gradient(135deg, #0a3d3f, #6b1a32);
+  color: #f0fafa;
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+.install-banner.show { display: block; }
+.install-banner p { margin: 8px 0 0; font-size: 13px; opacity: .85; }
+.install-banner button { background: #fff; color: #0a3d3f; margin-top: 10px; font-size: 14px; }
+.day-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.day-item:last-child { border: 0; }
+.day-item .left { font-weight: 600; flex: 1; }
+.day-item .right { font-size: 13px; color: var(--muted); text-align: right; }
+.empty { text-align: center; padding: 18px; color: var(--muted); font-size: 13.5px; }
+.mood-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  margin-top: 3px;
+}
+.mood-btn {
+  aspect-ratio: 1;
+  border-radius: 11px;
+  border: 2px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-size: 17px;
+  cursor: pointer;
+  transition: all .15s;
+  padding: 3px;
+  margin: 0;
+  width: auto;
+  color: var(--text);
+}
+.mood-btn span { font-size: 9px; font-weight: 600; color: var(--muted); }
+.mood-btn.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.mood-btn.selected span { color: var(--accent); }
+.edit-area {
+  width: 100%;
+  min-height: 90px;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 8px;
+}
+.section-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  color: var(--muted);
+  margin: 16px 0 6px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>TurnFit</h1>
+    <div class="sub">Allenamento intelligente per turnisti</div>
+  </header>
+
+  <div id="installBanner" class="install-banner">
+    <strong>📱 Aggiungi TurnFit alla Home</strong>
+    <p>Tocca <b>Condividi</b> (□↑) → <b>Aggiungi a Home</b></p>
+    <button onclick="dismissInstall()">Ok, ho capito</button>
+  </div>
+
+  <nav id="nav">
+    <button data-page="home" class="active" onclick="show('home')">🏠 Home</button>
+    <button data-page="plan" onclick="show('plan')">📋 Piano</button>
+    <button data-page="profile" onclick="show('profile')">👤 Profilo</button>
+    <button data-page="calendar" onclick="show('calendar')">📅 Turni</button>
+    <button data-page="history" onclick="show('history')">📈 Storia</button>
+    <button data-page="custom" onclick="show('custom')">⚙️ Personalizza</button>
+  </nav>
+
+  <section id="home" class="page">
+    <div class="card">
+      <h2>Il mio profilo</h2>
+      <div class="grid">
+        <div class="stat"><div class="label">Età</div><div class="value" id="homeAge">—</div></div>
+        <div class="stat"><div class="label">Altezza</div><div class="value" id="homeHeight">—</div></div>
+        <div class="stat"><div class="label">Peso</div><div class="value" id="homeWeight">—</div></div>
+        <div class="stat"><div class="label">Obiettivo</div><div class="value" id="homeGoal" style="font-size:12.5px;line-height:1.3">—</div></div>
+      </div>
+      <button class="secondary" onclick="show('profile')">Modifica profilo</button>
+    </div>
+
+    <div class="card">
+      <div class="muted" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.3px">Allenamento di oggi</div>
+      <div class="workout-title" id="todayTitle">Compila il profilo</div>
+      <p class="reason" id="todayReason"></p>
+      <div id="workout"></div>
+      <div id="todayEditBox" class="hidden" style="margin-top:10px">
+        <label>Modifica titolo</label>
+        <input id="editTitle" type="text">
+        <label>Modifica contenuto (una riga = un esercizio)</label>
+        <textarea id="editContent" class="edit-area" rows="6"></textarea>
+        <div class="row">
+          <button class="accent" onclick="saveTodayEdit()">Salva modifiche</button>
+          <button class="secondary" onclick="cancelTodayEdit()">Annulla</button>
+        </div>
+      </div>
+      <button class="secondary" id="btnEditToday" onclick="startTodayEdit()">✏️ Modifica allenamento</button>
+    </div>
+
+    <div class="card">
+      <h2>Come stai oggi?</h2>
+      <label>Sonno</label>
+      <div class="mood-grid" id="sleepMood"></div>
+      <input type="hidden" id="sleep" value="3">
+      <label>Fatica</label>
+      <div class="mood-grid" id="fatigueMood"></div>
+      <input type="hidden" id="fatigue" value="3">
+      <label>Stress</label>
+      <div class="mood-grid" id="stressMood"></div>
+      <input type="hidden" id="stress" value="3">
+      <label>Dolori</label>
+      <div class="mood-grid" id="painMood"></div>
+      <input type="hidden" id="pain" value="1">
+      <button class="accent" onclick="generate(true)">Genera / aggiorna</button>
+    </div>
+  </section>
+
+  <section id="plan" class="page hidden">
+    <div class="card">
+      <h2>Piano della settimana</h2>
+      <p class="muted" style="font-size:13px;margin:0 0 12px">Tocca un giorno per modificarlo a mano.</p>
+      <div id="weekPlan"></div>
+      <button class="secondary" onclick="rebuildPlan(true)">🔄 Ricalcola automatico</button>
+    </div>
+    <div class="card">
+      <h3>Regole automatiche</h3>
+      <div class="pills">
+        <span class="pill">🌙 Dopo notte → recupero</span>
+        <span class="pill">⚽ Calcio → meno gambe</span>
+        <span class="pill">😴 Poco sonno → intensità ↓</span>
+        <span class="pill">🏋️ Bene → forza</span>
+        <span class="pill">🏃 Corsa progressiva</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="profile" class="page hidden">
+    <div class="card">
+      <h2>Dati personali</h2>
+      <p class="muted" style="font-size:13px">Tutto è modificabile in qualsiasi momento.</p>
+      <div class="row">
+        <div><label>Età</label><input id="age" type="number" min="16" max="80" inputmode="numeric" placeholder="es. 32"></div>
+        <div>
+          <label>Sesso</label>
+          <select id="sex">
+            <option>Non specificato</option>
+            <option>Uomo</option>
+            <option>Donna</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div><label>Altezza (cm)</label><input id="height" type="number" inputmode="numeric" placeholder="175"></div>
+        <div><label>Peso (kg)</label><input id="weight" type="number" inputmode="decimal" placeholder="75"></div>
+      </div>
+      <label>Obiettivo principale</label>
+      <select id="goal">
+        <option>Performance generale</option>
+        <option>Forza e massa muscolare</option>
+        <option>Migliorare la corsa</option>
+        <option>Performance nel calcio</option>
+        <option>Dimagrimento</option>
+        <option>Altro (vedi note)</option>
+      </select>
+      <label>Esperienza palestra</label>
+      <select id="gym">
+        <option>Principiante</option>
+        <option>Intermedio</option>
+        <option>Avanzato</option>
+      </select>
+      <label>Livello corsa</label>
+      <select id="run">
+        <option>Principiante</option>
+        <option>Intermedio</option>
+        <option>Avanzato</option>
+      </select>
+      <label>Allenamenti medi a settimana</label>
+      <select id="days">
+        <option>2</option>
+        <option>3</option>
+        <option selected>4</option>
+        <option>5</option>
+        <option>6</option>
+        <option>7</option>
+      </select>
+      <label>Note / limitazioni</label>
+      <textarea id="notes" rows="3" placeholder="Es. poco tempo dopo le notti, ginocchio sinistro sensibile..."></textarea>
+      <button class="accent" onclick="saveProfile()">Salva profilo</button>
+      <div id="saved"></div>
+    </div>
+  </section>
+
+  <section id="calendar" class="page hidden">
+    <div class="card">
+      <h2>Turno o calcio</h2>
+      <label>Data</label>
+      <input id="eventDate" type="date">
+      <label>Tipo</label>
+      <select id="eventType">
+        <option value="mattina">☀️ Turno mattina</option>
+        <option value="pomeriggio">🌆 Turno pomeriggio</option>
+        <option value="notte">🌙 Turno notte</option>
+        <option value="libero">🟢 Giorno libero</option>
+        <option value="calcio">⚽ Calcio</option>
+        <option value="partita">⚽ Partita</option>
+        <option value="altro">📝 Altro</option>
+      </select>
+      <label>Nota libera (opzionale)</label>
+      <input id="eventNote" type="text" placeholder="Es. partita amichevole, turno 12h...">
+      <div class="row">
+        <div><label>Durata (min)</label><input id="eventDuration" type="number" value="90" inputmode="numeric"></div>
+        <div><label>Intensità (1–5)</label><input id="eventIntensity" type="number" min="1" max="5" value="3" inputmode="numeric"></div>
+      </div>
+      <button class="accent" onclick="addEvent()">Aggiungi</button>
+    </div>
+    <div class="card">
+      <h3>Eventi salvati</h3>
+      <div id="events"></div>
+    </div>
+  </section>
+
+  <section id="history" class="page hidden">
+    <div class="card">
+      <h2>Storico allenamenti</h2>
+      <p class="muted" style="font-size:13px;margin:0 0 10px">Tocca un elemento per modificarlo o eliminarlo.</p>
+      <div id="historyList" class="empty">Nessun allenamento registrato.</div>
+    </div>
+  </section>
+
+  <section id="custom" class="page hidden">
+    <div class="card">
+      <h2>Personalizza tutto</h2>
+      <p class="muted" style="font-size:13px">Modifica testi, esercizi e soglie. Le modifiche restano sul tuo telefono.</p>
+
+      <div class="section-label">Soglie automatiche</div>
+      <div class="row">
+        <div>
+          <label>Soglia recupero (load ≤)</label>
+          <input id="cfgLow" type="number" min="1" max="20" value="9">
+        </div>
+        <div>
+          <label>Soglia forza (load ≥)</label>
+          <input id="cfgHigh" type="number" min="1" max="24" value="15">
+        </div>
+      </div>
+      <label>Dolore minimo per forzare recupero</label>
+      <input id="cfgPain" type="number" min="1" max="5" value="4">
+
+      <div class="section-label">Template Palestra (una riga = un esercizio)</div>
+      <textarea id="tplGym" class="edit-area" rows="7"></textarea>
+
+      <div class="section-label">Template Corsa</div>
+      <textarea id="tplRun" class="edit-area" rows="4"></textarea>
+
+      <div class="section-label">Template Recupero</div>
+      <textarea id="tplRec" class="edit-area" rows="4"></textarea>
+
+      <div class="section-label">Template Giornata Calcio</div>
+      <textarea id="tplFoot" class="edit-area" rows="3"></textarea>
+
+      <button class="accent" onclick="saveCustom()">Salva personalizzazioni</button>
+      <button class="secondary" onclick="resetCustom()">Ripristina predefiniti</button>
+      <div id="customSaved"></div>
+    </div>
+
+    <div class="card">
+      <h3>Esporta / importa dati</h3>
+      <p class="muted" style="font-size:13px">Copia il testo per backup o incollalo per ripristinare.</p>
+      <textarea id="backupArea" class="edit-area" rows="4" placeholder="I tuoi dati appariranno qui..."></textarea>
+      <div class="row">
+        <button class="secondary" onclick="exportData()">Esporta</button>
+        <button class="bordeaux" onclick="importData()">Importa</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const KEY = 'turnfit_v3';
+const DEFAULTS = {
+  cfg: { low: 9, high: 15, pain: 4 },
+  templates: {
+    gym: [
+      'Squat o leg press — 3×5–8',
+      'Panca piana / manubri — 3×6–10',
+      'Rematore o cavo — 3×6–10',
+      'Romanian deadlift — 2×6–10',
+      'Calf raise — 3×10–15',
+      'Core anti-rotazione — 3×8–12/lato'
+    ].join('\n'),
+    run: [
+      '30–45 min a ritmo conversazionale (RPE 3–4)',
+      '4×15–20 s allunghi facili, recupero completo'
+    ].join('\n'),
+    rec: [
+      'Camminata facile o cyclette leggera',
+      'Mobilità anche, caviglie e colonna toracica',
+      'Respirazione diaframmatica 5 minuti'
+    ].join('\n'),
+    foot: [
+      'Prima: 8–10 min riscaldamento dinamico',
+      'Dopo: 5–10 min defaticamento + mobilità'
+    ].join('\n')
+  }
+};
+
+let db = JSON.parse(localStorage.getItem(KEY) || 'null');
+if (!db) {
+  const old = localStorage.getItem('turnfit_v2') || localStorage.getItem('turnfit_v1');
+  if (old) {
+    try { db = JSON.parse(old); } catch(e) { db = {}; }
+  } else {
+    db = {};
+  }
+}
+db.profile = db.profile || {};
+db.events = db.events || [];
+db.history = db.history || [];
+db.overrides = db.overrides || {};
+db.cfg = db.cfg || Object.assign({}, DEFAULTS.cfg);
+db.templates = db.templates || Object.assign({}, DEFAULTS.templates);
+db.todayManual = db.todayManual || null;
+
+function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+
+function show(id) {
+  document.querySelectorAll('.page').forEach(x => x.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('#nav button').forEach(b => {
+    b.classList.toggle('active', b.dataset.page === id);
+  });
+  if (id === 'calendar') renderEvents();
+  if (id === 'history') renderHistory();
+  if (id === 'plan') rebuildPlan();
+  if (id === 'custom') loadCustomForm();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function val(id) { return document.getElementById(id).value; }
+
+function saveProfile() {
+  db.profile = {
+    age: val('age'), sex: val('sex'), height: val('height'), weight: val('weight'),
+    goal: val('goal'), gym: val('gym'), run: val('run'), days: val('days'), notes: val('notes')
+  };
+  save();
+  document.getElementById('saved').innerHTML = '<div class="ok">✓ Profilo salvato</div>';
+  updateHome();
+  generate(false);
+  rebuildPlan();
+}
+
+function loadProfile() {
+  const p = db.profile;
+  if (!p) return;
+  ['age','sex','height','weight','goal','gym','run','days','notes'].forEach(k => {
+    if (p[k] !== undefined && document.getElementById(k)) document.getElementById(k).value = p[k];
+  });
+}
+
+function today() { return new Date().toISOString().slice(0, 10); }
+function todayEvents() { return db.events.filter(e => e.date === today()); }
+
+function dateAdd(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+function dayName(date) {
+  return new Date(date + 'T12:00:00').toLocaleDateString('it-IT', {
+    weekday: 'short', day: '2-digit', month: '2-digit'
+  });
+}
+
+function planForDate(date) {
+  if (db.overrides[date]) {
+    return { title: db.overrides[date].title, detail: db.overrides[date].detail || '', manual: true };
+  }
+  const ev = db.events.filter(e => e.date === date);
+  const night = ev.some(e => e.type === 'notte');
+  const football = ev.some(e => ['calcio', 'partita'].includes(e.type));
+  const p = db.profile || {};
+  const days = +(p.days || 4);
+  if (night) return { title: '🧘 Recupero', detail: 'Mobilità + riposo' };
+  if (football) return { title: '⚽ Calcio', detail: 'Partita / allenamento' };
+  const offset = Math.floor((new Date(date + 'T12:00:00') - new Date(today() + 'T12:00:00')) / 86400000);
+  const gymDays = days >= 5 ? [0, 2, 4] : days >= 4 ? [0, 3] : [0];
+  const runDays = days >= 5 ? [1, 5] : days >= 3 ? [2] : [];
+  if (gymDays.includes(offset)) return { title: '🏋️ Palestra', detail: 'Full Body' };
+  if (runDays.includes(offset)) return { title: '🏃 Corsa', detail: 'Aerobica / tecnica' };
+  return { title: '🟢 Recupero attivo', detail: 'Camminata o mobilità' };
+}
+
+function rebuildPlan(forceAuto) {
+  if (forceAuto) {
+    for (let i = 0; i < 7; i++) delete db.overrides[dateAdd(i)];
+    save();
+  }
+  let out = '';
+  for (let i = 0; i < 7; i++) {
+    const d = dateAdd(i);
+    const e = db.events.filter(x => x.date === d);
+    const plan = planForDate(d);
+    const extra = e.length ? e.map(x => x.type).join(' · ') : '';
+    const badge = plan.manual ? ' <span style="color:var(--bordeaux);font-size:11px">✎</span>' : '';
+    out += '<div class="day-item" onclick="editPlanDay(\'' + d + '\')" style="cursor:pointer">' +
+      '<div class="left">' + dayName(d) + badge + '</div>' +
+      '<div class="right">' + plan.title + '<br><span style="opacity:.7">' + plan.detail + (extra ? ' · ' + extra : '') + '</span></div>' +
+      '</div>';
+  }
+  document.getElementById('weekPlan').innerHTML = out;
+}
+
+function editPlanDay(date) {
+  const current = planForDate(date);
+  const title = prompt('Titolo per ' + dayName(date) + ':', current.title);
+  if (title === null) return;
+  const detail = prompt('Dettaglio (opzionale):', current.detail || '');
+  if (detail === null) return;
+  if (!title.trim()) {
+    delete db.overrides[date];
+  } else {
+    db.overrides[date] = { title: title.trim(), detail: (detail || '').trim() };
+  }
+  save();
+  rebuildPlan();
+}
+
+function updateHome() {
+  const p = db.profile || {};
+  document.getElementById('homeAge').textContent = p.age ? p.age + ' a' : '—';
+  document.getElementById('homeHeight').textContent = p.height ? p.height + ' cm' : '—';
+  document.getElementById('homeWeight').textContent = p.weight ? p.weight + ' kg' : '—';
+  document.getElementById('homeGoal').textContent = p.goal || '—';
+}
+
+function linesToHtml(lines) {
+  return lines.filter(Boolean).map(function(x, i) {
+    return '<div class="exercise"><span class="num">' + (i + 1) + '</span><span>' + x + '</span></div>';
+  }).join('');
+}
+
+function generate(force) {
+  const p = db.profile || {};
+  if (!force && db.todayManual && db.todayManual.date === today()) {
+    renderTodayManual();
+    return;
+  }
+  if (force) db.todayManual = null;
+
+  const s = +val('sleep'), f = +val('fatigue'), st = +val('stress'), pa = +val('pain');
+  const age = +p.age || 0, weight = +p.weight || 0, height = +p.height || 0;
+  const bmi = (weight && height) ? weight / ((height / 100) * (height / 100)) : 0;
+  const cfg = db.cfg;
+
+  if (!p.goal) {
+    document.getElementById('todayTitle').textContent = 'Compila il profilo';
+    document.getElementById('todayReason').textContent = 'Vai su Profilo e inserisci i tuoi dati.';
+    document.getElementById('workout').innerHTML = '';
+    return;
+  }
+
+  const ev = todayEvents();
+  const night = ev.some(function(e) { return e.type === 'notte'; });
+  const football = ev.some(function(e) { return e.type === 'calcio' || e.type === 'partita'; });
+  var title, reason, lines, tip;
+  const load = s + (6 - f) + (6 - st) + (6 - pa);
+
+  if (pa >= cfg.pain || load <= cfg.low || night) {
+    title = '🧘 Recupero & mobilità';
+    reason = night
+      ? 'Turno di notte: oggi la priorità è recuperare.'
+      : 'Carico percepito alto: meglio ridurre intensità.';
+    lines = db.templates.rec.split('\n').map(function(x) { return x.trim(); }).filter(Boolean);
+    tip = 'Nessuna serie a cedimento.';
+  } else if (football) {
+    title = '⚽ Giornata calcio';
+    reason = 'Il calcio è già un carico alto. Evita lavoro pesante sulle gambe.';
+    lines = db.templates.foot.split('\n').map(function(x) { return x.trim(); }).filter(Boolean);
+    tip = 'Se è partita, niente corsa intensa aggiuntiva.';
+  } else if (load >= cfg.high) {
+    title = '🏋️ Palestra — Full Body';
+    reason = 'Recupero buono: puoi fare una seduta di qualità.' +
+      (age >= 45 ? ' Volume moderato per l’età.' : '') +
+      (bmi >= 30 ? ' Intensità gestita progressivamente.' : '');
+    lines = db.templates.gym.split('\n').map(function(x) { return x.trim(); }).filter(Boolean);
+    tip = 'RPE 7–8/10 · lascia 2–3 ripetizioni in riserva.';
+  } else {
+    title = '🏃 Corsa facile + tecnica';
+    reason = 'Seduta a basso impatto per costruire base aerobica.';
+    lines = db.templates.run.split('\n').map(function(x) { return x.trim(); }).filter(Boolean);
+    tip = '';
+  }
+
+  document.getElementById('todayTitle').textContent = title;
+  document.getElementById('todayReason').textContent = reason;
+  document.getElementById('workout').innerHTML = linesToHtml(lines) +
+    (tip ? '<p class="muted" style="font-size:12.5px;margin-top:10px">' + tip + '</p>' : '');
+
+  if (!db.history.length || db.history[0].date !== today() || db.history[0].title !== title) {
+    db.history.unshift({ date: today(), title: title, lines: lines });
+    db.history = db.history.slice(0, 80);
+    save();
+  }
+  document.getElementById('todayEditBox').classList.add('hidden');
+  document.getElementById('btnEditToday').classList.remove('hidden');
+}
+
+function renderTodayManual() {
+  const m = db.todayManual;
+  document.getElementById('todayTitle').textContent = m.title;
+  document.getElementById('todayReason').textContent = m.reason || '(modificato a mano)';
+  document.getElementById('workout').innerHTML = linesToHtml(m.lines || []);
+}
+
+function startTodayEdit() {
+  const title = document.getElementById('todayTitle').textContent;
+  const lines = Array.prototype.slice.call(document.querySelectorAll('#workout .exercise span:last-child')).map(function(x) { return x.textContent; });
+  document.getElementById('editTitle').value = title;
+  document.getElementById('editContent').value = lines.join('\n');
+  document.getElementById('todayEditBox').classList.remove('hidden');
+  document.getElementById('btnEditToday').classList.add('hidden');
+}
+
+function cancelTodayEdit() {
+  document.getElementById('todayEditBox').classList.add('hidden');
+  document.getElementById('btnEditToday').classList.remove('hidden');
+}
+
+function saveTodayEdit() {
+  const title = val('editTitle').trim() || 'Allenamento personalizzato';
+  const lines = val('editContent').split('\n').map(function(x) { return x.trim(); }).filter(Boolean);
+  db.todayManual = { date: today(), title: title, reason: 'Modificato da te', lines: lines };
+  if (db.history[0] && db.history[0].date === today()) {
+    db.history[0] = { date: today(), title: title, lines: lines };
+  } else {
+    db.history.unshift({ date: today(), title: title, lines: lines });
+  }
+  save();
+  renderTodayManual();
+  cancelTodayEdit();
+}
+
+function addEvent() {
+  const e = {
+    date: val('eventDate') || today(),
+    type: val('eventType'),
+    note: val('eventNote') || '',
+    duration: +val('eventDuration'),
+    intensity: +val('eventIntensity')
+  };
+  db.events.push(e);
+  save();
+  renderEvents();
+  generate(false);
+  rebuildPlan();
+  document.getElementById('eventNote').value = '';
+}
+
+function renderEvents() {
+  const list = db.events.slice().sort(function(a, b) { return a.date.localeCompare(b.date); });
+  if (!list.length) {
+    document.getElementById('events').innerHTML = '<div class="empty">Nessun evento ancora.</div>';
+    return;
+  }
+  document.getElementById('events').innerHTML = list.map(function(e, i) {
+    var extra = '';
+    if (e.type === 'calcio' || e.type === 'partita') extra = ' · ' + e.duration + ' min · RPE ' + e.intensity;
+    if (e.note) extra += ' · ' + e.note;
+    return '<div class="day-item">' +
+      '<div class="left">' + e.date + '<br><span class="muted" style="font-weight:400;font-size:12.5px">' + e.type + extra + '</span></div>' +
+      '<button class="secondary small" onclick="delEvent(' + i + ')">Elimina</button>' +
+      '</div>';
+  }).join('');
+}
+
+function delEvent(i) {
+  const sorted = db.events.slice().sort(function(a, b) { return a.date.localeCompare(b.date); });
+  const target = sorted[i];
+  const realIndex = db.events.findIndex(function(e) {
+    return e.date === target.date && e.type === target.type && e.duration === target.duration && (e.note || '') === (target.note || '');
+  });
+  if (realIndex >= 0) db.events.splice(realIndex, 1);
+  save();
+  renderEvents();
+  generate(false);
+  rebuildPlan();
+}
+
+function renderHistory() {
+  if (!db.history.length) {
+    document.getElementById('historyList').innerHTML = '<div class="empty">Nessun allenamento registrato.</div>';
+    return;
+  }
+  document.getElementById('historyList').innerHTML = db.history.map(function(x, i) {
+    return '<div class="day-item">' +
+      '<div class="left" style="cursor:pointer" onclick="editHistory(' + i + ')">' + x.date + '<br><span class="muted" style="font-weight:400;font-size:12.5px">' + x.title + '</span></div>' +
+      '<button class="secondary small" onclick="delHistory(' + i + ')">Elimina</button>' +
+      '</div>';
+  }).join('');
+}
+
+function editHistory(i) {
+  const h = db.history[i];
+  const title = prompt('Titolo:', h.title);
+  if (title === null) return;
+  h.title = title.trim() || h.title;
+  if (h.lines) {
+    const content = prompt('Esercizi (una riga ciascuno):', h.lines.join('\n'));
+    if (content !== null) h.lines = content.split('\n').map(function(x) { return x.trim(); }).filter(Boolean);
+  }
+  save();
+  renderHistory();
+}
+
+function delHistory(i) {
+  if (!confirm('Eliminare questa voce dallo storico?')) return;
+  db.history.splice(i, 1);
+  save();
+  renderHistory();
+}
+
+const MOODS = {
+  sleep:   ['😫','😴','😐','🙂','🤩'],
+  fatigue: ['💪','😊','😐','😩','🥵'],
+  stress:  ['😌','🙂','😐','😰','🤯'],
+  pain:    ['✨','🙂','😐','😣','🩹']
+};
+function buildMood(id, defaultVal) {
+  const container = document.getElementById(id + 'Mood');
+  container.innerHTML = MOODS[id].map(function(emoji, i) {
+    const v = i + 1;
+    return '<button type="button" class="mood-btn' + (v === defaultVal ? ' selected' : '') + '" data-v="' + v + '" onclick="setMood(\'' + id + '\',' + v + ')">' + emoji + '<span>' + v + '</span></button>';
+  }).join('');
+}
+function setMood(id, v) {
+  document.getElementById(id).value = v;
+  document.querySelectorAll('#' + id + 'Mood .mood-btn').forEach(function(b) {
+    b.classList.toggle('selected', +b.dataset.v === v);
+  });
+}
+
+function loadCustomForm() {
+  document.getElementById('cfgLow').value = db.cfg.low;
+  document.getElementById('cfgHigh').value = db.cfg.high;
+  document.getElementById('cfgPain').value = db.cfg.pain;
+  document.getElementById('tplGym').value = db.templates.gym;
+  document.getElementById('tplRun').value = db.templates.run;
+  document.getElementById('tplRec').value = db.templates.rec;
+  document.getElementById('tplFoot').value = db.templates.foot;
+}
+function saveCustom() {
+  db.cfg = {
+    low: +val('cfgLow') || 9,
+    high: +val('cfgHigh') || 15,
+    pain: +val('cfgPain') || 4
+  };
+  db.templates = {
+    gym: val('tplGym'),
+    run: val('tplRun'),
+    rec: val('tplRec'),
+    foot: val('tplFoot')
+  };
+  save();
+  document.getElementById('customSaved').innerHTML = '<div class="ok">✓ Personalizzazioni salvate</div>';
+  generate(true);
+}
+function resetCustom() {
+  if (!confirm('Ripristinare i template e le soglie predefinite?')) return;
+  db.cfg = Object.assign({}, DEFAULTS.cfg);
+  db.templates = Object.assign({}, DEFAULTS.templates);
+  save();
+  loadCustomForm();
+  document.getElementById('customSaved').innerHTML = '<div class="ok">✓ Predefiniti ripristinati</div>';
+  generate(true);
+}
+function exportData() {
+  document.getElementById('backupArea').value = JSON.stringify(db, null, 2);
+}
+function importData() {
+  try {
+    const data = JSON.parse(val('backupArea'));
+    if (!data || typeof data !== 'object') throw new Error('Formato non valido');
+    db = data;
+    db.profile = db.profile || {};
+    db.events = db.events || [];
+    db.history = db.history || [];
+    db.overrides = db.overrides || {};
+    db.cfg = db.cfg || Object.assign({}, DEFAULTS.cfg);
+    db.templates = db.templates || Object.assign({}, DEFAULTS.templates);
+    save();
+    loadProfile();
+    updateHome();
+    loadCustomForm();
+    generate(true);
+    rebuildPlan();
+    alert('Dati importati con successo.');
+  } catch (e) {
+    alert('Import fallito: controlla il testo.');
+  }
+}
+
+function dismissInstall() {
+  document.getElementById('installBanner').classList.remove('show');
+  localStorage.setItem('turnfit_install_seen', '1');
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(function() {});
+}
+function isStandalone() {
+  return window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+}
+if (!isStandalone() && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+  setTimeout(function() {
+    if (!localStorage.getItem('turnfit_install_seen')) {
+      document.getElementById('installBanner').classList.add('show');
+    }
+  }, 1200);
+}
+
+buildMood('sleep', 3);
+buildMood('fatigue', 3);
+buildMood('stress', 3);
+buildMood('pain', 1);
+loadProfile();
+updateHome();
+document.getElementById('eventDate').value = today();
+generate(false);
+rebuildPlan();
+</script>
+</body>
+</html>
